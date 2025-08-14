@@ -1,0 +1,29 @@
+name: Dependent Jobs Demo
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+      - master
+
+jobs:
+  generate_data:
+    runs-on: ubuntu-latest
+    outputs:
+      random-number: ${{ steps.set-output.outputs.random-number }}
+    steps:
+      - name: Generate random number
+        id: set-output
+        run: |
+          number=$(( RANDOM % 100 ))
+          echo "Random number: $number"
+          echo "random-number=$number" >> $GITHUB_OUTPUT
+
+  consume_data:
+    needs: generate_data
+    runs-on: ubuntu-latest
+    steps:
+      - name: Print random number from previous job
+        run: |
+          echo "Received random number: ${{ needs.generate_data.outputs.random-number }}"
